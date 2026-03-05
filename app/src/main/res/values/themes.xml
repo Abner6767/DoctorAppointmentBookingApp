@@ -1,0 +1,31 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Base application theme -->
+    <style name="Base.Theme.Slotify" parent="Theme.Material3.DayNight.NoActionBar">
+
+        <!-- Main brand color (buttons use this) -->
+        <item name="colorPrimary">#4A6CF7</item>
+
+        <!-- Darker version for pressed states -->
+        <item name="colorPrimaryContainer">#3C5CE0</item>
+
+        <!-- Secondary accent color -->
+        <item name="colorSecondary">#7B8CFF</item>
+
+        <!-- Background color -->
+        <item name="android:colorBackground">#F6F7FB</item>
+
+        <!-- Status bar -->
+        <item name="android:statusBarColor">#4A6CF7</item>
+
+    </style>
+
+    <style name="Theme.Slotify" parent="Base.Theme.Slotify" />
+
+    <style name="profileField">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">#000000</item>
+        <item name="android:paddingTop">10dp</item>
+    </style>
+
+</resources>

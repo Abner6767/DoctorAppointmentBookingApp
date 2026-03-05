@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Slotify">
+
+        <!-- Launcher Activity -->
+        <activity
+            android:name=".OnboardingActivity"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+
+        </activity>
+
+        <!-- Other Activities -->
+
+        <activity android:name=".HomeActivity"/>
+        <activity android:name=".LoginActivity"/>
+        <activity android:name=".RegisterActivity"/>
+        <activity android:name=".DoctorDetailsActivity"/>
+        <activity android:name=".BookingActivity"/>
+        <activity android:name=".ConfirmationActivity"/>
+        <activity android:name=".LocationActivity"/>
+        <activity android:name=".ChatActivity"/>
+        <activity android:name=".InnerChatActivity"/>
+        <activity android:name=".ProfileActivity"/>
+        <activity android:name=".DoctorsListActivity"/>
+        <activity android:name=".EditProfileActivity"/>
+        <activity android:name=".MyAppointmentsActivity"/>
+
+    </application>
+
+</manifest>
