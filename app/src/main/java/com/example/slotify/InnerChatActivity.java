@@ -1,9 +1,9 @@
 package com.example.slotify;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 
@@ -15,57 +15,97 @@ public class InnerChatActivity extends AppCompatActivity {
 
     ListView chatList;
     EditText messageInput;
-    Button sendButton;
-    TextView backBtn;
+    LinearLayout sendButton;
+    TextView backBtn, clinicName;
 
     ArrayList<String> messages;
-    ArrayAdapter<String> adapter;
+    ChatMessageAdapter adapter;
+
+    String clinic;
+    String userKey;
+
+    SharedPreferences prefs;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        // Correct layout
         setContentView(R.layout.activity_innerchat);
 
         chatList = findViewById(R.id.chatList);
         messageInput = findViewById(R.id.messageInput);
         sendButton = findViewById(R.id.sendButton);
         backBtn = findViewById(R.id.backBtn);
+        clinicName = findViewById(R.id.clinicName);
+
+        clinic = getIntent().getStringExtra("clinic");
+        if (clinic == null) clinic = "Clinic";
+
+        clinicName.setText(clinic);
+
+        prefs = getSharedPreferences("chat_data", MODE_PRIVATE);
+
+        SessionManager session = new SessionManager(this);
+        String email = session.getEmail();
+
+        userKey = email + "_" + clinic;
 
         messages = new ArrayList<>();
+        loadMessages();
 
-        // Default clinic messages
-        messages.add("VM Neuro Clinic: Reminder: Your appointment is booked.");
-        messages.add("VM Neuro Clinic: Please arrive 10 minutes early.");
+        if (messages.isEmpty()) {
+            messages.add(clinic + ": Hello! How can we help you today?");
+            messages.add(clinic + ": Your appointment has been confirmed.");
+            messages.add(clinic + ": Please arrive 10 minutes before your slot.");
+            saveMessages();
+        }
 
-        adapter = new ArrayAdapter<>(
-                this,
-                R.layout.chat_item,
-                R.id.messageText,
-                messages
-        );
-
+        adapter = new ChatMessageAdapter(this, messages);
         chatList.setAdapter(adapter);
 
-        // Send message button
         sendButton.setOnClickListener(v -> {
 
-            String userMessage = messageInput.getText().toString().trim();
+            String msg = messageInput.getText().toString().trim();
 
-            if (!userMessage.isEmpty()) {
+            if (!msg.isEmpty()) {
 
-                messages.add("You: " + userMessage);
+                messages.add("You: " + msg);
+                saveMessages();
 
                 adapter.notifyDataSetChanged();
-
                 messageInput.setText("");
 
                 chatList.smoothScrollToPosition(messages.size() - 1);
             }
         });
 
-        // BACK BUTTON FEATURE
         backBtn.setOnClickListener(v -> finish());
+    }
+
+    private void saveMessages() {
+
+        SharedPreferences.Editor editor = prefs.edit();
+        StringBuilder data = new StringBuilder();
+
+        for (String msg : messages) {
+            data.append(msg).append("||");
+        }
+
+        editor.putString(userKey, data.toString());
+        editor.apply();
+    }
+
+    private void loadMessages() {
+
+        String data = prefs.getString(userKey, "");
+
+        if (!data.isEmpty()) {
+            String[] msgs = data.split("\\|\\|");
+
+            for (String msg : msgs) {
+                if (!msg.isEmpty()) {
+                    messages.add(msg);
+                }
+            }
+        }
     }
 }

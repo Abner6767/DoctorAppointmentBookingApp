@@ -1,50 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="90dp"
+    android:layout_height="wrap_content"
+    android:minHeight="130dp"
     android:orientation="horizontal"
-    android:background="@drawable/doctor_card"
-    android:padding="12dp">
+    android:padding="16dp"
+    android:layout_marginBottom="16dp"
+    android:background="@drawable/doctor_card_bg"
+    android:elevation="4dp">
 
     <ImageView
-        android:id="@+id/doctorImage"
-        android:layout_width="70dp"
-        android:layout_height="70dp"
+        android:id="@+id/imgDoctor"
+        android:layout_width="78dp"
+        android:layout_height="78dp"
+        android:layout_gravity="center_vertical"
         android:scaleType="centerCrop"
+        android:background="@drawable/circle_image"
+        android:clipToOutline="true"
         android:src="@drawable/doctor1"/>
 
     <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
         android:orientation="vertical"
-        android:layout_marginStart="12dp"
-        android:gravity="center_vertical">
+        android:layout_marginStart="16dp"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1">
 
         <TextView
             android:id="@+id/doctorName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Doctor Name"
             android:textStyle="bold"
-            android:textSize="16sp"/>
+            android:textSize="18sp"
+            android:textColor="@color/text_primary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
 
         <TextView
             android:id="@+id/doctorSpecialty"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:layout_marginTop="2dp"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Specialty"
-            android:textColor="#777"
-            android:textSize="13sp"/>
+            android:layout_height="wrap_content"/>
 
         <TextView
             android:id="@+id/doctorRating"
+            android:text="⭐ 4.5"
+            android:textSize="13sp"
+            android:textColor="#F59E0B"
+            android:layout_marginTop="6dp"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="⭐ 4.8"
-            android:textColor="#FFA000"
-            android:textSize="13sp"/>
+            android:layout_height="wrap_content"/>
+
+        <TextView
+            android:id="@+id/locationLink"
+            android:textColor="@color/primary"
+            android:textSize="13sp"
+            android:layout_marginTop="6dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
 
     </LinearLayout>
 

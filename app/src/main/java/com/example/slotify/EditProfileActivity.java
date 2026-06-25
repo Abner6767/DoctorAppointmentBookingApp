@@ -1,62 +1,108 @@
 package com.example.slotify;
 
-import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 public class EditProfileActivity extends AppCompatActivity {
 
-    EditText name, age, dob, gender, phone, email;
+    EditText inputName, inputAge, inputDOB, inputGender, inputPhone;
+    TextView inputEmail, backBtn;
     Button saveProfile;
+
+    SessionManager session;
+    DatabaseHelper db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_edit_profile);
 
-        name = findViewById(R.id.inputName);
-        age = findViewById(R.id.inputAge);
-        dob = findViewById(R.id.inputDOB);
-        gender = findViewById(R.id.inputGender);
-        phone = findViewById(R.id.inputPhone);
-        email = findViewById(R.id.inputEmail);
+        session = new SessionManager(this);
+        db = new DatabaseHelper(this);
 
+        inputName = findViewById(R.id.inputName);
+        inputAge = findViewById(R.id.inputAge);
+        inputDOB = findViewById(R.id.inputDOB);
+        inputGender = findViewById(R.id.inputGender);
+        inputPhone = findViewById(R.id.inputPhone);
+        inputEmail = findViewById(R.id.inputEmail);
         saveProfile = findViewById(R.id.saveProfile);
+        backBtn = findViewById(R.id.backBtn);
+
+        backBtn.setOnClickListener(v -> finish());
 
         loadProfile();
 
-        saveProfile.setOnClickListener(v -> saveProfile());
+        saveProfile.setOnClickListener(v -> saveProfileData());
     }
 
-    private void loadProfile(){
+    private void loadProfile() {
 
-        SharedPreferences prefs = getSharedPreferences("user_data", MODE_PRIVATE);
+        Cursor cursor = db.getUserByEmail(session.getEmail());
 
-        name.setText(prefs.getString("username",""));
-        age.setText(prefs.getString("age",""));
-        dob.setText(prefs.getString("dob",""));
-        gender.setText(prefs.getString("gender",""));
-        phone.setText(prefs.getString("phone",""));
-        email.setText(prefs.getString("email",""));
+        if (cursor != null && cursor.moveToFirst()) {
+
+            String name = cursor.getString(cursor.getColumnIndexOrThrow("name"));
+            String age = cursor.getString(cursor.getColumnIndexOrThrow("age"));
+            String dob = cursor.getString(cursor.getColumnIndexOrThrow("dob"));
+            String gender = cursor.getString(cursor.getColumnIndexOrThrow("gender"));
+            String phone = cursor.getString(cursor.getColumnIndexOrThrow("phone"));
+
+            inputName.setText(name);
+
+            if (age != null) inputAge.setText(age);
+            if (dob != null) inputDOB.setText(dob);
+            if (gender != null) inputGender.setText(gender);
+            if (phone != null) inputPhone.setText(phone);
+
+            inputEmail.setText(session.getEmail());
+        }
+
+        if (cursor != null) cursor.close();
     }
 
-    private void saveProfile(){
+    private void saveProfileData() {
 
-        SharedPreferences prefs = getSharedPreferences("user_data", MODE_PRIVATE);
-        SharedPreferences.Editor editor = prefs.edit();
+        String name = inputName.getText().toString().trim();
+        String age = inputAge.getText().toString().trim();
+        String dob = inputDOB.getText().toString().trim();
+        String gender = inputGender.getText().toString().trim();
+        String phone = inputPhone.getText().toString().trim();
 
-        editor.putString("username",name.getText().toString());
-        editor.putString("age",age.getText().toString());
-        editor.putString("dob",dob.getText().toString());
-        editor.putString("gender",gender.getText().toString());
-        editor.putString("phone",phone.getText().toString());
-        editor.putString("email",email.getText().toString());
+        if (TextUtils.isEmpty(name)) {
+            inputName.setError("Name required");
+            return;
+        }
 
-        editor.apply();
+        if (!phone.isEmpty() && phone.length() != 10) {
+            inputPhone.setError("Enter valid phone");
+            return;
+        }
 
-        finish();
+        boolean updated = db.updateUserProfile(
+                session.getEmail(),
+                name,
+                age,
+                dob,
+                gender,
+                phone
+        );
+
+
+        if (updated) {
+            session.updateName(name);
+            Toast.makeText(this, "Profile updated", Toast.LENGTH_SHORT).show();
+            finish();
+        } else {
+            Toast.makeText(this, "Update failed", Toast.LENGTH_SHORT).show();
+        }
     }
+
 }

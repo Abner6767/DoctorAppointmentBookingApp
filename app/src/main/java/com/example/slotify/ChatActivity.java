@@ -1,105 +1,168 @@
 package com.example.slotify;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.widget.LinearLayout;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.LinearLayout;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.ArrayList;
 
 public class ChatActivity extends AppCompatActivity {
 
     ListView chatList;
+    EditText searchChat;
+
+    ArrayList<String> chats;
+    ArrayList<String> messages;
+    ArrayList<Integer> images;
+
+    ChatAdapter adapter;
+
+    SharedPreferences prefs;
 
     LinearLayout navHome, navChat, navBooking, navProfile;
 
-    String[] chats = {
-            "VM Neuro Clinic",
-            "Dental Care Center",
-            "City Hospital"
-    };
-
-    String[] lastMessages = {
-            "Your appointment is confirmed",
-            "Doctor will see you tomorrow",
-            "Please arrive 10 minutes early"
-    };
-
-    int[] images = {
-            R.drawable.doctor1,
-            R.drawable.doctor2,
-            R.drawable.doctor3
-    };
+    String userKey;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chat);
 
-        initViews();
-        setupChatList();
-        setupNavigation();
-    }
-
-    // Initialize views
-    private void initViews(){
-
         chatList = findViewById(R.id.chatList);
+        searchChat = findViewById(R.id.searchChat);
 
         navHome = findViewById(R.id.navHome);
         navChat = findViewById(R.id.navChat);
         navBooking = findViewById(R.id.navBooking);
         navProfile = findViewById(R.id.navProfile);
-    }
 
-    // Setup chat list adapter
-    private void setupChatList(){
+        prefs = getSharedPreferences("chat_list", MODE_PRIVATE);
 
-        ChatAdapter adapter = new ChatAdapter(
-                this,
-                chats,
-                lastMessages,
-                images
-        );
+        SessionManager session = new SessionManager(this);
+        String email = session.getEmail();
+        userKey = email + "_chat_list";
 
+        chats = new ArrayList<>();
+        messages = new ArrayList<>();
+        images = new ArrayList<>();
+
+        loadChats();
+
+        while (messages.size() < chats.size()) {
+            messages.add("Tap to start chatting");
+        }
+
+        while (images.size() < chats.size()) {
+            images.add(getClinicImage(chats.get(images.size())));
+        }
+
+        adapter = new ChatAdapter(this, chats, messages, images);
         chatList.setAdapter(adapter);
 
-        chatList.setOnItemClickListener((parent, view, position, id) -> {
+        String newChat = getIntent().getStringExtra("newChat");
 
+        if (newChat != null && !chats.contains(newChat)) {
+            chats.add(0, newChat);
+            messages.add(0, "Tap to start chatting");
+            images.add(0, getClinicImage(newChat));
+            saveChats();
+            adapter.notifyDataSetChanged();
+        }
+
+        if (newChat != null && savedInstanceState == null) {
             Intent intent = new Intent(this, InnerChatActivity.class);
+            intent.putExtra("clinic", newChat);
+            startActivity(intent);
+        }
 
-            intent.putExtra("clinic", chats[position]);
-
+        chatList.setOnItemClickListener((parent, view, position, id) -> {
+            Intent intent = new Intent(this, InnerChatActivity.class);
+            intent.putExtra("clinic", chats.get(position));
             startActivity(intent);
         });
+
+        searchChat.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                filterChats(s.toString());
+            }
+            public void afterTextChanged(Editable s) {}
+        });
+
+        navHome.setOnClickListener(v ->
+                startActivity(new Intent(this, HomeActivity.class)));
+
+        navChat.setOnClickListener(v -> {});
+
+        navBooking.setOnClickListener(v ->
+                startActivity(new Intent(this, MyAppointmentsActivity.class)));
+
+        navProfile.setOnClickListener(v ->
+                startActivity(new Intent(this, ProfileActivity.class)));
     }
 
-    // Bottom Navigation
-    private void setupNavigation(){
+    private int getClinicImage(String clinic) {
+        if (clinic == null) return R.drawable.clinic1;
 
-        navHome.setOnClickListener(v -> {
+        clinic = clinic.toLowerCase();
 
-            Intent intent = new Intent(this, HomeActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
-        });
+        if (clinic.contains("neuro")) return R.drawable.clinic1;
+        if (clinic.contains("dental")) return R.drawable.clinic2;
+        if (clinic.contains("hospital")) return R.drawable.clinic3;
 
-        navChat.setOnClickListener(v -> {
-            // Already on Chat screen
-        });
+        return R.drawable.clinic1;
+    }
 
-        navBooking.setOnClickListener(v -> {
+    private void saveChats() {
+        SharedPreferences.Editor editor = prefs.edit();
+        StringBuilder data = new StringBuilder();
 
-            Intent intent = new Intent(this, MyAppointmentsActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
-        });
+        for (String chat : chats) {
+            data.append(chat).append("||");
+        }
 
-        navProfile.setOnClickListener(v -> {
+        editor.putString(userKey, data.toString());
+        editor.apply();
+    }
 
-            Intent intent = new Intent(this, ProfileActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
-        });
+    private void loadChats() {
+        String data = prefs.getString(userKey, "");
+
+        if (!data.isEmpty()) {
+            String[] arr = data.split("\\|\\|");
+
+            for (String c : arr) {
+                if (!c.isEmpty()) {
+                    chats.add(c);
+                    messages.add("Tap to start chatting");
+                    images.add(getClinicImage(c));
+                }
+            }
+        }
+    }
+
+    private void filterChats(String text) {
+
+        ArrayList<String> filtered = new ArrayList<>();
+        ArrayList<String> filteredMsg = new ArrayList<>();
+        ArrayList<Integer> filteredImg = new ArrayList<>();
+
+        for (int i = 0; i < chats.size(); i++) {
+            if (chats.get(i).toLowerCase().contains(text.toLowerCase())) {
+                filtered.add(chats.get(i));
+                filteredMsg.add(messages.get(i));
+                filteredImg.add(images.get(i));
+            }
+        }
+
+        adapter = new ChatAdapter(this, filtered, filteredMsg, filteredImg);
+        chatList.setAdapter(adapter);
     }
 }

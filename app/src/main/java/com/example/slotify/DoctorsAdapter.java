@@ -1,6 +1,7 @@
 package com.example.slotify;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -27,21 +28,37 @@ public class DoctorsAdapter extends ArrayAdapter<String> {
 
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
-
         if (convertView == null) {
             LayoutInflater inflater = context.getLayoutInflater();
             convertView = inflater.inflate(R.layout.doctor_item, parent, false);
         }
 
-        ImageView img = convertView.findViewById(R.id.doctorImage);
+        ImageView img = convertView.findViewById(R.id.imgDoctor);
         TextView name = convertView.findViewById(R.id.doctorName);
         TextView specialty = convertView.findViewById(R.id.doctorSpecialty);
-        TextView rating = convertView.findViewById(R.id.doctorRating);
+        TextView ratingTv = convertView.findViewById(R.id.doctorRating);
+
+        DatabaseHelper db = new DatabaseHelper(context);
+        float liveRating = db.getAverageRating(names[position]);
 
         img.setImageResource(images[position]);
         name.setText(names[position]);
         specialty.setText(specialties[position]);
-        rating.setText(ratings[position]);
+
+        if (liveRating > 0) {
+            ratingTv.setText("⭐ " + String.format("%.1f", liveRating));
+        } else {
+            ratingTv.setText(ratings[position]);
+        }
+
+        convertView.setOnClickListener(v -> {
+            Intent intent = new Intent(context, DoctorDetailsActivity.class);
+            intent.putExtra("name", names[position]);
+            intent.putExtra("specialty", specialties[position]);
+            intent.putExtra("location", "Mumbai");
+            intent.putExtra("image", images[position]);
+            context.startActivity(intent);
+        });
 
         return convertView;
     }

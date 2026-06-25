@@ -1,7 +1,8 @@
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
+<?xml version="1.0" encoding="utf-8"?>
 
-    <solid android:color="#EDEDED"/>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
 
-    <corners android:radius="100dp"/>
+    <solid android:color="#EAEAFF"/>
 
 </shape>

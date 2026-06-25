@@ -8,7 +8,7 @@
     <item
         android:id="@+id/menu_booking"
         android:title="Bookings"
-        android:icon="@drawable/ic_calendar"/>
+        android:icon="@drawable/ic_booking"/>
 
     <item
         android:id="@+id/menu_messages"

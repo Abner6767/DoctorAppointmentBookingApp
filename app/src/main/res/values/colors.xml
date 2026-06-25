@@ -1,11 +1,29 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <color name="primary">#5E60F5</color>
-    <color name="primary_dark">#474AE0</color>
-    <color name="background">#F6F7FB</color>
+    <!-- BACKGROUND -->
+    <color name="bg_main">#F7F9FC</color>
+    <color name="bg_soft">#EEF2FF</color>
+
+    <!-- CARDS -->
+    <color name="card_bg">#FFFFFF</color>
+    <color name="card_border">#E5E7EB</color>
+
+    <!-- 🔥 OPTIONAL (ONLY FOR OLD FILES) -->
     <color name="card">#FFFFFF</color>
-    <color name="text_main">#1F2937</color>
-    <color name="text_secondary">#6B7280</color>
+
+    <!-- TEXT -->
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#64748B</color>
+
+    <!-- PRIMARY -->
+    <color name="primary">#4F46E5</color>
+
+    <!-- ACCENTS -->
+    <color name="accent_soft">#E0E7FF</color>
+    <color name="accent_green">#DCFCE7</color>
+    <color name="accent_yellow">#FEF3C7</color>
+
+
+
 
 </resources>

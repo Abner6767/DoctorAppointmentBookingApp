@@ -5,35 +5,29 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F6F8FC">
-
-    <!-- HEADER -->
+    android:background="@color/bg_main">
 
     <View
-        android:id="@+id/header"
+        android:id="@+id/headerBg"
         android:layout_width="0dp"
-        android:layout_height="180dp"
+        android:layout_height="260dp"
         android:background="@drawable/header_gradient"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- LOGO -->
-
     <ImageView
         android:id="@+id/logo"
-        android:layout_width="120dp"
-        android:layout_height="120dp"
+        android:layout_width="110dp"
+        android:layout_height="110dp"
         android:src="@drawable/logo"
         android:background="@drawable/logo_circle"
         android:padding="16dp"
-        android:elevation="10dp"
-        android:layout_marginTop="-60dp"
-        app:layout_constraintTop_toBottomOf="@id/header"
+        android:elevation="14dp"
+        android:layout_marginTop="-55dp"
+        app:layout_constraintTop_toBottomOf="@id/headerBg"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
-
-    <!-- FORM -->
 
     <ScrollView
         android:layout_width="0dp"
@@ -46,109 +40,112 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:orientation="vertical"
-            android:padding="28dp"
-            android:layout_marginStart="22dp"
-            android:layout_marginEnd="22dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/card_bg"
-            android:elevation="8dp">
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="28dp"
+            android:paddingBottom="28dp"
+            android:gravity="center_vertical">
 
-            <!-- TITLE -->
-
-            <TextView
-                android:text="Create Account"
-                android:textSize="28sp"
-                android:textStyle="bold"
-                android:textColor="#1B1B1B"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
-
-            <!-- SUBTITLE -->
-
-            <TextView
-                android:text="Sign up to book appointments and chat with doctors"
-                android:textSize="15sp"
-                android:textColor="#777777"
-                android:layout_marginTop="6dp"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
-
-            <!-- NAME -->
-
-            <EditText
-                android:id="@+id/nameInput"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginTop="24dp"
-                android:hint="Full Name"
-                android:textSize="16sp"
-                android:background="@drawable/input_bg"
-                android:padding="16dp"/>
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/card_bg"
+                android:padding="24dp"
+                android:elevation="8dp">
 
-            <!-- EMAIL -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Create Account"
+                    android:textSize="26sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_primary"/>
 
-            <EditText
-                android:id="@+id/emailRegister"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginTop="14dp"
-                android:hint="Email Address"
-                android:textSize="16sp"
-                android:inputType="textEmailAddress"
-                android:background="@drawable/input_bg"
-                android:padding="16dp"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Join Slotify to book appointments"
+                    android:textSize="14sp"
+                    android:textColor="@color/text_secondary"
+                    android:layout_marginTop="6dp"/>
 
-            <!-- PASSWORD -->
+                <EditText
+                    android:id="@+id/nameInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="24dp"
+                    android:hint="Full Name"
+                    android:textSize="15sp"
+                    android:background="@drawable/input_bg"
+                    android:paddingStart="18dp"/>
 
-            <EditText
-                android:id="@+id/passwordRegister"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginTop="14dp"
-                android:hint="Password"
-                android:textSize="16sp"
-                android:inputType="textPassword"
-                android:background="@drawable/input_bg"
-                android:padding="16dp"/>
+                <EditText
+                    android:id="@+id/emailRegister"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="14dp"
+                    android:hint="Email Address"
+                    android:inputType="textEmailAddress"
+                    android:textSize="15sp"
+                    android:background="@drawable/input_bg"
+                    android:paddingStart="18dp"/>
 
-            <!-- CONFIRM PASSWORD -->
+                <EditText
+                    android:id="@+id/passwordRegister"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="14dp"
+                    android:hint="Password"
+                    android:inputType="textPassword"
+                    android:textSize="15sp"
+                    android:background="@drawable/input_bg"
+                    android:paddingStart="18dp"/>
 
-            <EditText
-                android:id="@+id/confirmPassword"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginTop="14dp"
-                android:hint="Confirm Password"
-                android:textSize="16sp"
-                android:inputType="textPassword"
-                android:background="@drawable/input_bg"
-                android:padding="16dp"/>
+                <EditText
+                    android:id="@+id/confirmPassword"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="14dp"
+                    android:hint="Confirm Password"
+                    android:inputType="textPassword"
+                    android:textSize="15sp"
+                    android:background="@drawable/input_bg"
+                    android:paddingStart="18dp"/>
 
-            <!-- REGISTER BUTTON -->
+                <ProgressBar
+                    android:id="@+id/progressBar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="14dp"
+                    android:visibility="gone"/>
 
-            <Button
-                android:id="@+id/btnRegister"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:text="Register"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp"
-                android:layout_marginTop="24dp"
-                android:background="@drawable/btn_primary"/>
+                <Button
+                    android:id="@+id/btnRegister"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="20dp"
+                    android:text="Create Account"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:background="@drawable/btn_primary"
+                    android:textAllCaps="false"
+                    android:elevation="2dp"/>
 
-            <!-- LOGIN LINK -->
+                <TextView
+                    android:id="@+id/loginLink"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Already have an account? Login"
+                    android:textColor="@color/primary"
+                    android:textSize="14sp"
+                    android:layout_marginTop="18dp"
+                    android:layout_gravity="center"/>
 
-            <TextView
-                android:id="@+id/loginLink"
-                android:text="Already have an account? Login"
-                android:textColor="#5B6CFF"
-                android:textSize="15sp"
-                android:layout_marginTop="20dp"
-                android:layout_gravity="center"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
+            </LinearLayout>
 
         </LinearLayout>
 

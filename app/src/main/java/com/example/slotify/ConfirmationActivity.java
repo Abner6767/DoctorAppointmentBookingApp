@@ -1,136 +1,67 @@
 package com.example.slotify;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 public class ConfirmationActivity extends AppCompatActivity {
 
     Button btnHome, btnChatClinic;
+    TextView doctorName, appointmentDate, appointmentTime, appointmentLocation;
 
-    TextView doctorName, appointmentDate, appointmentTime;
-
-    LinearLayout navHome, navChat, navBooking, navProfile;
-
-    String doctor, date, time;
+    String doctor, location;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_confirmation);
 
-        initViews();
-        loadBookingData();
-        saveAppointment();
-        setupButtons();
-        setupNavigation();
-    }
-
-    // Initialize views
-    private void initViews() {
-
         btnHome = findViewById(R.id.btnHome);
         btnChatClinic = findViewById(R.id.btnChatClinic);
-
         doctorName = findViewById(R.id.doctorName);
         appointmentDate = findViewById(R.id.appointmentDate);
         appointmentTime = findViewById(R.id.appointmentTime);
+        appointmentLocation = findViewById(R.id.locationLink);
 
-        navHome = findViewById(R.id.navHome);
-        navChat = findViewById(R.id.navChat);
-        navBooking = findViewById(R.id.navBooking);
-        navProfile = findViewById(R.id.navProfile);
-    }
-
-    // Get booking info from previous screen
-    private void loadBookingData() {
 
         doctor = getIntent().getStringExtra("doctor");
-        date = getIntent().getStringExtra("date");
-        time = getIntent().getStringExtra("time");
+        String date = getIntent().getStringExtra("date");
+        String time = getIntent().getStringExtra("time");
+        location = getIntent().getStringExtra("location");
 
-        if (doctor == null) doctor = "Doctor";
-        if (date == null) date = "-";
-        if (time == null) time = "-";
+        if (doctor == null) doctor = "Dr. Unknown";
+        if (location == null) location = "Clinic";
+
 
         doctorName.setText(doctor);
-        appointmentDate.setText("Date: " + date);
-        appointmentTime.setText("Time: " + time);
-    }
+        appointmentDate.setText(date);
+        appointmentTime.setText(time);
+        appointmentLocation.setText("📍 " + location);
 
-    // Save appointment for MyAppointments screen
-    private void saveAppointment() {
+        appointmentLocation.setOnClickListener(v -> openMap());
 
-        SharedPreferences prefs =
-                getSharedPreferences("appointment_data", MODE_PRIVATE);
-
-        SharedPreferences.Editor editor = prefs.edit();
-
-        editor.putString("doctor", doctor);
-        editor.putString("date", date);
-        editor.putString("time", time);
-
-        editor.apply();
-    }
-
-    // Buttons
-    private void setupButtons() {
-
-        btnHome.setOnClickListener(v -> {
-
-            Intent intent = new Intent(this, HomeActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
-
-        });
 
         btnChatClinic.setOnClickListener(v -> {
-
             Intent intent = new Intent(this, ChatActivity.class);
-            intent.putExtra("clinic", doctor);
+            intent.putExtra("newChat", location); // clinic name
             startActivity(intent);
-
         });
+
+        btnHome.setOnClickListener(v ->
+                startActivity(new Intent(this, HomeActivity.class)));
     }
 
-    // Bottom Navigation
-    private void setupNavigation() {
-
-        navHome.setOnClickListener(v -> {
-
-            Intent intent = new Intent(this, HomeActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
-
-        });
-
-        navChat.setOnClickListener(v -> {
-
-            Intent intent = new Intent(this, ChatActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
-
-        });
-
-        navBooking.setOnClickListener(v -> {
-
-            Intent intent = new Intent(this, MyAppointmentsActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
-
-        });
-
-        navProfile.setOnClickListener(v -> {
-
-            Intent intent = new Intent(this, ProfileActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
-
-        });
+    private void openMap() {
+        try {
+            String uri = "geo:0,0?q=" + Uri.encode(location);
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(uri)));
+        } catch (Exception e) {
+            Toast.makeText(this, "Unable to open maps", Toast.LENGTH_SHORT).show();
+        }
     }
 }

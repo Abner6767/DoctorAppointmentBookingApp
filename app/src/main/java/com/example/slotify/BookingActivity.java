@@ -2,53 +2,37 @@ package com.example.slotify;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.widget.Button;
 import android.widget.CalendarView;
 import android.widget.GridLayout;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.LinearLayout;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 public class BookingActivity extends AppCompatActivity {
 
     Button btnConfirm;
-    TextView doctorName;
-
+    TextView doctorName, doctorSpecialty, backBtn;
     CalendarView calendarView;
     GridLayout timeContainer;
 
     LinearLayout navHome, navChat, navBooking, navProfile;
 
-    String doctor;
-    String selectedDate = "";
-    String selectedTime = "";
+    String doctor, specialty, location;
+    String selectedDate = "", selectedTime = "";
 
-    String[] timeSlots = {
-            "10:00 AM","10:30 AM","11:00 AM",
-            "11:30 AM","1:00 PM","1:30 PM",
-            "2:00 PM","2:30 PM","4:00 PM"
-    };
+    String[] timeSlots = {"10:00 AM","11:00 AM","12:00 PM","1:00 PM","2:00 PM"};
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_booking);
 
-        initViews();
-        loadDoctor();
-        setupCalendar();
-        createTimeSlots();
-        setupConfirmButton();
-        setupNavigation();
-    }
-
-    // Initialize views
-    private void initViews(){
-
         doctorName = findViewById(R.id.doctorName);
+        doctorSpecialty = findViewById(R.id.doctorSpecialty);
+        backBtn = findViewById(R.id.backBtn);
         btnConfirm = findViewById(R.id.btnConfirm);
         calendarView = findViewById(R.id.calendarView);
         timeContainer = findViewById(R.id.timeContainer);
@@ -57,116 +41,93 @@ public class BookingActivity extends AppCompatActivity {
         navChat = findViewById(R.id.navChat);
         navBooking = findViewById(R.id.navBooking);
         navProfile = findViewById(R.id.navProfile);
-    }
-
-    // Load doctor name
-    private void loadDoctor(){
 
         doctor = getIntent().getStringExtra("doctor");
+        specialty = getIntent().getStringExtra("specialty");
+        location = getIntent().getStringExtra("location");
 
-        if (doctor == null || doctor.isEmpty()) {
-            doctor = "Doctor";
-        }
+        if (doctor == null) doctor = "Doctor";
+        if (specialty == null) specialty = "";
 
         doctorName.setText(doctor);
-    }
+        doctorSpecialty.setText(specialty);
 
-    // Calendar selection
-    private void setupCalendar(){
 
         calendarView.setOnDateChangeListener((view, year, month, dayOfMonth) ->
+                selectedDate = dayOfMonth + "/" + (month + 1) + "/" + year);
 
-                selectedDate = dayOfMonth + "/" + (month + 1) + "/" + year
+        final TextView[] selectedView = {null};
 
-        );
-    }
+        for (String time : timeSlots) {
 
-    // Generate time slots dynamically
-    private void createTimeSlots(){
-
-        for(String time : timeSlots){
-
-            TextView slot = new TextView(this);
-
-            slot.setText(time);
-            slot.setPadding(35,20,35,20);
-            slot.setGravity(Gravity.CENTER);
-            slot.setTextSize(14);
+            TextView t = new TextView(this);
+            t.setText(time);
+            t.setPadding(30, 20, 30, 20);
+            t.setBackgroundResource(R.drawable.filter_bg);
+            t.setTextColor(getResources().getColor(android.R.color.black));
 
             GridLayout.LayoutParams params = new GridLayout.LayoutParams();
-            params.setMargins(12,12,12,12);
+            params.setMargins(10, 10, 10, 10);
+            t.setLayoutParams(params);
 
-            slot.setLayoutParams(params);
-
-            slot.setBackgroundResource(R.drawable.time_chip);
-
-            slot.setOnClickListener(v -> {
+            t.setOnClickListener(v -> {
 
                 selectedTime = time;
 
-                // Reset all slots
-                for(int i=0;i<timeContainer.getChildCount();i++){
-                    timeContainer.getChildAt(i)
-                            .setBackgroundResource(R.drawable.time_chip);
+
+                if (selectedView[0] != null) {
+                    selectedView[0].setBackgroundResource(R.drawable.filter_bg);
+                    selectedView[0].setTextColor(getResources().getColor(android.R.color.black));
                 }
 
-                v.setBackgroundResource(R.drawable.time_chip_selected);
+
+                t.setBackgroundResource(R.drawable.btn_primary);
+                t.setTextColor(getResources().getColor(android.R.color.white));
+
+                selectedView[0] = t;
             });
 
-            timeContainer.addView(slot);
+            timeContainer.addView(t);
         }
-    }
 
-    // Confirm booking
-    private void setupConfirmButton(){
 
         btnConfirm.setOnClickListener(v -> {
-
-            if(selectedDate.isEmpty()){
-                Toast.makeText(this,"Please select a date",Toast.LENGTH_SHORT).show();
+            if (selectedDate.isEmpty() || selectedTime.isEmpty()) {
+                Toast.makeText(this, "Select date & time", Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            if(selectedTime.isEmpty()){
-                Toast.makeText(this,"Please select a time slot",Toast.LENGTH_SHORT).show();
-                return;
-            }
+            DatabaseHelper db = new DatabaseHelper(this);
+            SessionManager s = new SessionManager(this);
 
-            Intent intent = new Intent(this, ConfirmationActivity.class);
+            db.bookAppointment(
+                    s.getEmail(),
+                    doctor,
+                    specialty,
+                    selectedDate,
+                    selectedTime,
+                    location
+            );
 
-            intent.putExtra("doctor", doctor);
-            intent.putExtra("date", selectedDate);
-            intent.putExtra("time", selectedTime);
-
-            startActivity(intent);
-        });
-    }
-
-    // Bottom navigation
-    private void setupNavigation(){
-
-        navHome.setOnClickListener(v -> {
-            Intent intent = new Intent(this, HomeActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
+            Intent i = new Intent(this, ConfirmationActivity.class);
+            i.putExtra("doctor", doctor);
+            i.putExtra("date", selectedDate);
+            i.putExtra("time", selectedTime);
+            i.putExtra("location", location);
+            startActivity(i);
         });
 
-        navChat.setOnClickListener(v -> {
-            Intent intent = new Intent(this, ChatActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
-        });
+        backBtn.setOnClickListener(v -> finish());
 
-        navBooking.setOnClickListener(v -> {
-            Intent intent = new Intent(this, MyAppointmentsActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
-        });
+        navHome.setOnClickListener(v ->
+                startActivity(new Intent(this, HomeActivity.class)));
 
-        navProfile.setOnClickListener(v -> {
-            Intent intent = new Intent(this, ProfileActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(intent);
-        });
+        navChat.setOnClickListener(v ->
+                startActivity(new Intent(this, ChatActivity.class)));
+
+        navBooking.setOnClickListener(v -> {});
+
+        navProfile.setOnClickListener(v ->
+                startActivity(new Intent(this, ProfileActivity.class)));
     }
 }
